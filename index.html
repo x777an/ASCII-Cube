@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05060a">
+<title>CubeFlux — вращающийся ASCII-куб</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="CubeFlux — вращающийся ASCII-куб">
+<meta property="og:description" content="Вращайте светящийся куб из символов, меняйте цвет и скорость.">
+<meta property="og:url" content="https://cubeflux-ascii.osx10-10.chatgpt.site/">
+<meta property="og:image" content="https://cubeflux-ascii.osx10-10.chatgpt.site/cube-green.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Зелёный ASCII-куб в начальном положении на тёмном фоне">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CubeFlux — вращающийся ASCII-куб">
+<meta name="twitter:image" content="https://cubeflux-ascii.osx10-10.chatgpt.site/cube-green.png">
+<link rel="image_src" href="https://cubeflux-ascii.osx10-10.chatgpt.site/cube-green.png">
+<meta name="description" content="Вращайте светящийся куб из символов, меняйте цвет и скорость.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2036%2040%22%20fill%3D%22none%22%20stroke%3D%22%2350fa89%22%20stroke-width%3D%221.8%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M18%202%2034%2011v18l-16%209-16-9V11Z%20M2%2011l16%209%2016-9%20M18%2020v18%22%2F%3E%3Cpath%20d%3D%22m10%2015.5%2016-9M26%2015.5l-16-9M10%2015.5v9l8%204.5M26%2015.5v9l-8%204.5%22%20opacity%3D%22.8%22%2F%3E%3C%2Fsvg%3E">
+<style>
+  :root {
+    color-scheme: dark;
+    background: #05060a;
+    --glyph-size: clamp(7px, 1.05vmin, 12px);
+  }
+  * { box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
+  body {
+    background:
+      radial-gradient(ellipse at 50% 49%, #132039 0%, #0c1425 29%, #080b14 58%, #05060a 86%);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  body.grabbing { cursor: grabbing; }
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    background:
+      radial-gradient(ellipse at 50% 50%, transparent 57%, rgba(0,0,0,.29) 100%),
+      repeating-linear-gradient(to bottom, transparent 0px, transparent 2px, rgba(0,0,0,.075) 3px, rgba(0,0,0,.075) 4px);
+    opacity: .58;
+  }
+  .mono {
+    font-family: "Cascadia Mono", Consolas, "SFMono-Regular", Menlo, Monaco, "Liberation Mono", monospace;
+    font-weight: 500;
+    font-size: var(--glyph-size);
+    font-kerning: none;
+    font-variant-ligatures: none;
+    font-feature-settings: "liga" 0, "calt" 0;
+    line-height: 1.06;
+    letter-spacing: 0;
+    white-space: pre;
+    margin: 0;
+    padding: 0;
+  }
+  #cube {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    overflow: hidden;
+    contain: layout paint;
+  }
+  #meter {
+    position: fixed;
+    top: 0; left: 0;
+    display: inline-block;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .line { display: block; white-space: pre; }
+  .s0 { color: #394470; text-shadow: 0 0 3px #344c9666; }
+  .s1 { color: #5364ac; text-shadow: 0 0 4px #4e62c477; }
+  .s2 { color: #677ecb; text-shadow: 0 0 4px #5d82dc88; }
+  .s3 { color: #6b9ada; text-shadow: 0 0 5px #4a9adf88; }
+  .s4 { color: #59b5e3; text-shadow: 0 0 5px #38b2e988; }
+  .s5 { color: #56d0e4; text-shadow: 0 0 6px #31d3e799; }
+  .s6 { color: #76e3e7; text-shadow: 0 0 6px #2ce3eaaa; }
+  .s7 { color: #9af4ed; text-shadow: 0 0 7px #49e8f4bb, 0 0 12px #22a8cd55; }
+  .s8 { color: #c6fff7; text-shadow: 0 0 7px #70f8f6dd, 0 0 14px #35bedc66; }
+  .s9 { color: #f0ffff; text-shadow: 0 0 7px #9effffee, 0 0 15px #42cbe077; }
+  :root { --accent:#50fa89; --hue:0deg; --pad:clamp(20px,3.3vw,60px); --bottom:max(24px,env(safe-area-inset-bottom));  }
+  body { font-family: "Segoe UI", Arial, sans-serif; color:#f4f8ff; background:radial-gradient(ellipse at 50% 50%, #11233d 0%, #091325 32%, #050a14 62%, #03060d 100%); }
+  body::after {z-index:1;opacity:.34}
+  #sky {position:absolute;inset:0;pointer-events:none;overflow:hidden;background-image:radial-gradient(#91baff24 .8px,transparent 1px);background-size:32px 32px;background-position:center;mask-image:radial-gradient(ellipse,#0009 20%,black 65%,#0004)}
+  #sky i {position:absolute;width:2px;height:2px;border-radius:50%;background:#c1efff;box-shadow:0 0 5px #76dafa}
+  #cube {filter:hue-rotate(var(--hue))}
+  header,footer {position:fixed; z-index:3;cursor:default;touch-action:manipulation}
+  header {top:max(clamp(20px,4vh,44px),env(safe-area-inset-top));left:var(--pad);right:var(--pad);display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+  h1 {display:flex;align-items:center;gap:12px;font:650 1.6rem/1 "Segoe UI",Arial,sans-serif;letter-spacing:-.05em;margin:0}
+  svg {width:21px;height:21px;stroke:currentColor;stroke-width:1.75;fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;flex:none}
+  h1 svg {width:36px;height:40px;color:var(--accent);stroke-width:1.8}
+  .actions {display:flex;gap:10px;pointer-events:auto}
+  button {display:grid;place-items:center;cursor:pointer;background:none;padding:0;border:0;color:#d4dfef;width:44px;height:44px;flex:none;transition:background .16s, color .16s, transform .16s}
+  .actions button {border-radius:50%;background:#101929aa;border:1px solid #9abad435}
+  button:focus-visible,input:focus-visible {outline:2px solid white;outline-offset:3px}
+  @media(hover:hover) { .actions button:hover {background:#1b2b42;color:white} .color:hover::before {transform:scale(1.13)} #toggle:hover {transform:scale(1.06)} }
+  button:active {transform:scale(.94)}
+  footer {left:50%;transform:translateX(-50%);bottom:var(--bottom);display:flex;align-items:center;flex-direction:column;gap:17px}
+  .bar {display:flex;align-items:center;border-radius:40px;padding:10px 19px 10px 10px;background:linear-gradient(115deg,#121f30f5,#0d1422f5 75%);box-shadow:0 10px 40px #0006,inset 0 1px #ffffff08;border:1px solid #a1c5ff38;gap:20px}
+  #toggle {background:var(--accent);color:#071321;width:46px;height:46px;border-radius:50%;box-shadow:0 0 19px color-mix(in srgb,var(--accent) 15%,transparent)}
+  #toggle svg {width:23px;height:23px;fill:currentColor;stroke:none}
+  .speed,.colors,p {display:flex;align-items:center}
+  .speed {gap:13px;color:#c3d0e4}
+  output {font:500 .94rem/1.1 Consolas,monospace;color:#f2f7ff;min-width:4ch}
+  input {margin:0;appearance:none;width:clamp(96px,10vw,145px);height:34px;background:transparent;cursor:pointer;touch-action:none;--fill:44.444%}
+  input::-webkit-slider-runnable-track {height:4px;border-radius:10px;background:linear-gradient(to right,var(--accent) var(--fill),#354258 var(--fill))}
+  input::-moz-range-track {height:4px;border-radius:10px;background:linear-gradient(to right,var(--accent) var(--fill),#354258 var(--fill))}
+  input::-webkit-slider-thumb {appearance:none;height:14px;width:14px;margin-top:-5px;border-radius:50%;background:var(--accent);box-shadow:0 0 9px #0005}
+  input::-moz-range-thumb {height:14px;width:14px;border:none;border-radius:50%;background:var(--accent)}
+  .colors {border-left:1px solid #a5bedd3d;padding-left:14px;height:28px;gap:2px}
+  .color {width:34px;height:40px;position:relative;border-radius:20px}
+  .color::before,.color::after {content:"";position:absolute;border-radius:50%}
+  .color::before {width:19px;height:19px;background:var(--swatch);transition:transform .16s}
+  .color[aria-pressed=true]::after {width:26px;height:26px;border:1.5px solid var(--swatch)}
+  p {margin:0;color:#95a6bf;font-size:.9rem;gap:10px;line-height:20px;white-space:nowrap;pointer-events:none}
+  p svg {height:17px;width:17px}
+  p b {width:3px;height:3px;background:#627591;border-radius:50%;margin:0 4px}
+  #touchHint {display:none}
+  @media (pointer:coarse) {#touchHint {display:flex} #mouseHint {display:none}}
+  @media(max-width:560px){
+    :root {--bottom:max(28px,env(safe-area-inset-bottom))}
+    h1 {font-size:1.32rem;gap:8px} h1 svg {width:29px;height:34px}
+    .actions button {width:40px;height:40px}
+    .bar {gap:12px;padding:8px 11px 8px 8px}
+    .speed {gap:8px}.speed svg {display:none}
+    input {width:clamp(48px,calc(100vw - 310px),117px)}
+    .colors {gap:0;padding-left:8px}
+    .color {width:31px} .color::before {width:17px;height:17px}.color[aria-pressed=true]::after {width:23px;height:23px}
+    #toggle {width:40px;height:40px} p {font-size:.8125rem;gap:6px}
+  }
+  @media(max-width:360px){.bar {gap:6px}.color{width:28px}.speed {gap:5px} output {font-size:.82rem} p {white-space:normal;text-align:center} #mouseHint svg {display:none} p b{margin:0;flex:none}}
+  @media(max-height:570px){:root {--bottom:10px;}header{top:12px} footer p,#touchHint,#mouseHint{display:none}.bar{padding-block:5px} #toggle{width:38px;height:38px} }
+  body.focus footer,body.focus h1,body.focus #reset {display:none}
+  @media(min-height:571px) and (max-height:850px) {
+    :root {--bottom:max(12px,env(safe-area-inset-bottom))}
+    footer {gap:9px}
+    .bar {padding-block:7px}
+  }
+  @media(max-width:390px) {
+    .bar {gap:7px;padding-inline:7px}
+    .colors {padding-left:6px}
+    .color {width:clamp(27px,8vw,30px)}
+  }
+  .green {background:radial-gradient(circle,#0a291f,#06131a 50%,#03060d)}
+  header,footer {transition:opacity .95s cubic-bezier(.33,0,.2,1)}
+  .intro header,.intro footer {opacity:0;pointer-events:none}
+  .intro .actions {pointer-events:none}
+  @media(prefers-reduced-motion:reduce){header,footer{transition:opacity .4s ease}}
+  .green .s0 { color:#12442e; text-shadow:0 0 4px #12442e90; }
+  .green .s1 { color:#17683c; text-shadow:0 0 4px #17683c90; }
+  .green .s2 { color:#1a9750; text-shadow:0 0 4px #1a975090; }
+  .green .s3 { color:#24b85d; text-shadow:0 0 4px #24b85d90; }
+  .green .s4 { color:#2dd36a; text-shadow:0 0 4px #2dd36a90; }
+  .green .s5 { color:#35e978; text-shadow:0 0 4px #35e97890; }
+  .green .s6 { color:#50fa89; text-shadow:0 0 4px #50fa8990; }
+  .green .s7 { color:#77ff9d; text-shadow:0 0 8px #77ff9d90; }
+  .green .s8 { color:#a5ffb6; text-shadow:0 0 8px #a5ffb690; }
+  .green .s9 { color:#d9ffdb; text-shadow:0 0 8px #d9ffdb90; }
+</style>
+</head>
+<body class="green intro">
+<div id="sky" aria-hidden="true"></div>
+<header>
+  <h1><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 40" fill="none" aria-hidden="true" stroke-width="1.8" stroke-linejoin="round"><path d="M18 2 34 11v18l-16 9-16-9V11Z M2 11l16 9 16-9 M18 20v18"/><path d="m10 15.5 16-9M26 15.5l-16-9M10 15.5v9l8 4.5M26 15.5v9l-8 4.5" opacity=".8"/></svg>CubeFlux</h1>
+  <div class="actions">
+    <button id="reset" title="Сбросить настройки (R)" aria-label="Сбросить настройки"><svg viewBox="0 0 24 24"><path d="M3.5 10a8.6 8.6 0 1 1 1.4 7M3.5 4v6h6"/></svg></button>
+    <button id="expand" title="На весь экран (F)" aria-label="На весь экран"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+  </div>
+</header>
+<footer>
+  <div class="bar" role="group" aria-label="Управление кубом">
+    <button id="toggle" title="Пауза (пробел)" aria-label="Пауза"><svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+    <div class="speed">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 18a9.5 9.5 0 1 1 14.8 0H4.6ZM12 14l4.7-5.7"/><circle cx="12" cy="14" r="1" fill="currentColor"/></svg>
+      <input id="rate" type="range" min="0.2" max="2" step="0.1" value="1" aria-label="Скорость вращения">
+      <output for="rate" id="speed">1.0×</output>
+    </div>
+    <div class="colors" role="group" aria-label="Цвет куба">
+    <button class="color" style="--swatch:#50fa89" data-hue="0" data-green title="Зелёный" aria-label="Зелёный" aria-pressed="true"></button>
+    <button class="color" style="--swatch:#64f1fa" data-hue="0" title="Бирюзовый" aria-label="Бирюзовый" aria-pressed="false"></button>
+    <button class="color" style="--swatch:#b494ff" data-hue="92" title="Сиреневый" aria-label="Сиреневый" aria-pressed="false"></button>
+    <button class="color" style="--swatch:#ff83b7" data-hue="158" title="Розовый" aria-label="Розовый" aria-pressed="false"></button>
+    <button class="color" style="--swatch:#ffb768" data-hue="211" title="Янтарный" aria-label="Янтарный" aria-pressed="false"></button>
+    </div>
+  </div>
+  <p id="mouseHint"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></svg>Тяните для вращения<b></b>Колесо для масштаба</p>
+  <p id="touchHint">Вращайте пальцем<b></b>Масштаб двумя пальцами</p>
+</footer>
+<pre id="cube" class="mono" role="img" aria-label="Вращающийся трёхмерный ASCII-куб"></pre>
+<pre id="meter" class="mono" aria-hidden="true"></pre>
+<script>
+(() => {
+  "use strict";
+
+  // Камера смотрит вдоль +Z; X направлена вправо, Y — вверх.
+  // Все вычисления идут в экранных осях, без углов Эйлера.
+  const frame = document.getElementById("cube");
+  const meter = document.getElementById("meter");
+  const GLYPHS = ["·", ":", ";", "+", "*", "o", "#", "%", "@", "@"];
+  const DISTANCE = 5.2;
+  const RADIUS = Math.sqrt(3);
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  const smoothstep = (a, b, x) => {
+    const t = clamp((x - a) / (b - a), 0, 1);
+    return t * t * (3 - 2 * t);
+  };
+  const dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+  const unit = a => {
+    const h = Math.hypot(...a);
+    return a.map(x => x / h);
+  };
+  const LIGHT = unit([-0.56, 0.75, -0.75]);
+
+  // Кватернион [x, y, z, w]. Приращение слева — вращение в осях камеры.
+  function multiply(a, b) {
+    return [
+      a[3]*b[0] + a[0]*b[3] + a[1]*b[2] - a[2]*b[1],
+      a[3]*b[1] - a[0]*b[2] + a[1]*b[3] + a[2]*b[0],
+      a[3]*b[2] + a[0]*b[1] - a[1]*b[0] + a[2]*b[3],
+      a[3]*b[3] - a[0]*b[0] - a[1]*b[1] - a[2]*b[2]
+    ];
+  }
+  function rotation(x, y, z) {
+    const angle = Math.hypot(x, y, z);
+    if (angle < 1e-10) return [0, 0, 0, 1];
+    const s = Math.sin(angle * .5) / angle;
+    return [x*s, y*s, z*s, Math.cos(angle*.5)];
+  }
+  let orientation = unit(multiply(
+    rotation(0, 0, .055),
+    multiply(rotation(-.42, 0, 0), rotation(0, -.62, 0))
+  ));
+  function rotate(x, y, z) {
+    orientation = unit(multiply(rotation(x, y, z), orientation));
+  }
+  function basis(q) {
+    const [x,y,z,w] = q;
+    return [
+      [1-2*(y*y+z*z), 2*(x*y+w*z), 2*(x*z-w*y)],
+      [2*(x*y-w*z), 1-2*(x*x+z*z), 2*(y*z+w*x)],
+      [2*(x*z+w*y), 2*(y*z-w*x), 1-2*(x*x+y*y)]
+    ];
+  }
+  function transform(v, axes) {
+    return [
+      v[0]*axes[0][0]+v[1]*axes[1][0]+v[2]*axes[2][0],
+      v[0]*axes[0][1]+v[1]*axes[1][1]+v[2]*axes[2][1],
+      DISTANCE+v[0]*axes[0][2]+v[1]*axes[1][2]+v[2]*axes[2][2]
+    ];
+  }
+  // Шесть плоскостей куба. n — ось нормали, u/v — локальные оси грани.
+  const FACES = [];
+  for (let n=0; n<3; n++) for (const sign of [-1,1]) {
+    const other = [0,1,2].filter(i => i !== n);
+    FACES.push({ n, sign, u:other[0], v:other[1] });
+  }
+  const VERTICES = Array.from({length:8}, (_,i) => [
+    i&1 ? 1 : -1, i&2 ? 1 : -1, i&4 ? 1 : -1
+  ]);
+  const EDGES = [];
+  for (let i=0; i<8; i++) for (let axis=0; axis<3; axis++) {
+    if (!(i & (1<<axis))) EDGES.push([i,i | (1<<axis),axis]);
+  }
+
+  let columns=0, rows=0, cellW=1, cellH=1, gridW=0, gridH=0;
+  let centerX=0, centerY=0, focal=1;
+  let zBuffer, shades, glyphs, rowNodes=[], rowCache=[];
+  let raysX, raysY;
+  let zoom=1, targetZoom=1, safeRadius=1;
+  let layoutDirty = true;
+
+  // Измеряем реальный шаг шрифта, а не предполагаемый aspect ratio.
+  // Повторение образца подавляет ошибку субпиксельного округления.
+  meter.textContent = Array(8).fill("M".repeat(48)).join("\n");
+  function resize() {
+    const rect = meter.getBoundingClientRect();
+    cellW = rect.width / 48;
+    cellH = rect.height / 8;
+    if (!cellW || !cellH) return false;
+    columns = Math.max(1, Math.floor(innerWidth / cellW));
+    rows = Math.max(1, Math.floor(innerHeight / cellH));
+    gridW = columns * cellW;
+    gridH = rows * cellH;
+    centerX = gridW*.5;
+    centerY = gridH*.5;
+    // Ограничиваем размер по проекции охватывающей сферы, чтобы
+    // при любом положении и максимальном зуме куб целиком помещался.
+    const space = document.querySelector('footer').getBoundingClientRect();
+    const available = space.height ? (space.top - innerHeight*.5-8)*2 : gridH;
+    safeRadius=Math.min(gridW,Math.max(gridH*.4,available))*.495;
+    focal = Math.min(gridW*.39, gridH*.365, Math.max(gridH*.20,available*.49)) *
+      Math.sqrt(DISTANCE*DISTANCE-RADIUS*RADIUS) / RADIUS;
+    zBuffer = new Float32Array(columns*rows);
+    shades = new Int8Array(columns*rows);
+    glyphs = new Uint8Array(columns*rows);
+    raysX = new Float32Array(columns);
+    raysY = new Float32Array(rows);
+    frame.style.width = gridW+"px";
+    frame.style.height = gridH+"px";
+    rowNodes=[]; rowCache=[];
+    const fragment = document.createDocumentFragment();
+    for (let y=0; y<rows; y++) {
+      const row = document.createElement("span");
+      row.className="line";
+      row.style.height=cellH+"px";
+      fragment.append(row);
+      rowNodes.push(row); rowCache.push(null);
+    }
+    frame.replaceChildren(fragment);
+    layoutDirty = false;
+    return true;
+  }
+  addEventListener("resize", () => { layoutDirty = true; }, { passive:true });
+  if (document.fonts) document.fonts.ready.then(() => { layoutDirty = true; });
+
+  function project(p, f) {
+    return [centerX + f*p[0]/p[2], centerY - f*p[1]/p[2], p[2]];
+  }
+
+  // Плотное обратное семплирование: каждую ячейку внутри проекции грани
+  // пересекаем точным лучом с её плоскостью. Это адаптивная сетка точек
+  // на поверхности всех 6 граней, без дыр и муара от прямого scatter.
+  // Глубина отсекается Float32 Z-буфером до расчёта освещения.
+  function render() {
+    let f=focal*zoom;
+    zBuffer.fill(Infinity);
+    shades.fill(-1);
+    glyphs.fill(0);
+    const axes=basis(orientation);
+    // Центрируем именно видимый силуэт, а не только центр модели:
+    // перспектива иначе слегка смещает куб при наклоне.
+    centerX=gridW*.5; centerY=gridH*.5;
+    const projected=VERTICES.map(v => project(transform(v,axes),f));
+    const span=Math.max(...projected.map(p=>p[1]))-Math.min(...projected.map(p=>p[1]));
+    if(span>2*safeRadius){
+      const scale=2*safeRadius/span;
+      f*=scale;
+      for(const p of projected){p[0]=(p[0]-centerX)*scale+centerX;p[1]=(p[1]-centerY)*scale+centerY}
+    }
+    const dx=(gridW-Math.min(...projected.map(p=>p[0]))-Math.max(...projected.map(p=>p[0])))*.5;
+    const dy=(gridH-Math.min(...projected.map(p=>p[1]))-Math.max(...projected.map(p=>p[1])))*.5;
+    centerX+=dx; centerY+=dy;
+    for (const p of projected) { p[0]+=dx; p[1]+=dy; }
+    for (let x=0; x<columns; x++) raysX[x]=((x+.5)*cellW-centerX)/f;
+    for (let y=0; y<rows; y++) raysY[y]=(centerY-(y+.5)*cellH)/f;
+    const visible=[];
+    const edgeBand=Math.min(cellW,cellH)*1.8;
+    for (const face of FACES) {
+      const N=axes[face.n].map(v=>v*face.sign);
+      const U=axes[face.u], V=axes[face.v];
+      const C=[N[0],N[1],DISTANCE+N[2]];
+      const plane=dot(N,C);
+      visible.push(plane < 0);
+      const corners=[];
+      for (const pair of [[-1,-1],[1,-1],[1,1],[-1,1]]) {
+        const [u,v]=pair;
+        corners.push(project([
+          C[0]+u*U[0]+v*V[0],
+          C[1]+u*U[1]+v*V[1],
+          C[2]+u*U[2]+v*V[2]
+        ],f));
+      }
+      const x0=clamp(Math.floor(Math.min(...corners.map(p=>p[0]))/cellW),0,columns-1);
+      const x1=clamp(Math.ceil(Math.max(...corners.map(p=>p[0]))/cellW),0,columns-1);
+      const y0=clamp(Math.floor(Math.min(...corners.map(p=>p[1]))/cellH),0,rows-1);
+      const y1=clamp(Math.ceil(Math.max(...corners.map(p=>p[1]))/cellH),0,rows-1);
+      const lineEq=corners.map((p,i)=>{
+        const b=corners[(i+1)%4];
+        const A=b[1]-p[1], B=p[0]-b[0];
+        const norm=Math.hypot(A,B)||1;
+        return [A/norm,B/norm,(b[0]*p[1]-b[1]*p[0])/norm];
+      });
+      const diffuse=Math.max(0,dot(N,LIGHT));
+      const [nx,ny,nz]=N, [ux,uy,uz]=U, [vx,vy,vz]=V;
+      const uc=dot(C,U), vc=dot(C,V);
+      for (let j=y0; j<=y1; j++) {
+        const ry=raysY[j], sy=(j+.5)*cellH;
+        const nyz=ny*ry+nz;
+        const uyZ=uy*ry+uz, vyZ=vy*ry+vz;
+        let idx=j*columns+x0;
+        for (let i=x0; i<=x1; i++,idx++) {
+          const rx=raysX[i];
+          const denom=nx*rx+nyz;
+          if (Math.abs(denom)<1e-8) continue;
+          const depth=plane/denom;
+          if (depth<=0 || depth>=zBuffer[idx]) continue;
+          const u=depth*(ux*rx+uyZ)-uc, v=depth*(vx*rx+vyZ)-vc;
+          if (Math.abs(u)>1.00001 || Math.abs(v)>1.00001) continue;
+
+          // Blinn-Phong: подсветка граней, мягкий блик и глубина.
+          const invView=1/Math.sqrt(1+rx*rx+ry*ry);
+          const viewDot=Math.max(0,-denom*invView);
+          const hx=LIGHT[0]-rx*invView, hy=LIGHT[1]-ry*invView;
+          const hz=LIGHT[2]-invView;
+          const spec=Math.pow(Math.max(0,(nx*hx+ny*hy+nz*hz)/Math.hypot(hx,hy,hz)),27);
+          const near=clamp((DISTANCE+RADIUS-depth)/(2*RADIUS),0,1);
+          const tone=clamp(.19+.57*diffuse+.10*viewDot+.12*spec+.08*near,0,1);
+
+          const sx=(i+.5)*cellW;
+          let edgeDistance=Infinity;
+          for (let k=0;k<4;k++) {
+            const l=lineEq[k];
+            edgeDistance=Math.min(edgeDistance,Math.abs(l[0]*sx+l[1]*sy+l[2]));
+          }
+          const edge=1-smoothstep(0,edgeBand,edgeDistance);
+          const light=clamp(tone + (1-tone)*edge*.78,0,1);
+          zBuffer[idx]=depth;
+          shades[idx]=clamp(Math.round(light*9),0,9);
+          glyphs[idx]=clamp(Math.round((tone+(1-tone)*edge*.95)*8),0,9);
+        }
+      }
+    }
+
+    // Досэмплируем видимые рёбра с субсимвольным шагом.
+    // Перспективно-корректная глубина не даёт задним рёбрам проступать.
+    for (const [ia,ib,axis] of EDGES) {
+      const a=projected[ia], b=projected[ib], local=VERTICES[ia];
+      let front=false;
+      for(let k=0;k<3;k++) {
+        if(k===axis) continue;
+        if(visible[k*2+(local[k]>0?1:0)]) front=true;
+      }
+      if(!front) continue;
+      const steps=Math.max(1,Math.ceil(Math.hypot((b[0]-a[0])/cellW,(b[1]-a[1])/cellH)*2.1));
+      for(let k=0;k<=steps;k++) {
+        const t=k/steps;
+        const x=Math.floor((a[0]+t*(b[0]-a[0]))/cellW);
+        const y=Math.floor((a[1]+t*(b[1]-a[1]))/cellH);
+        if(x<0||x>=columns||y<0||y>=rows) continue;
+        const depth=1/((1-t)/a[2]+t/b[2]);
+        const idx=y*columns+x;
+        if(depth>zBuffer[idx]+.075) continue;
+        const corner=t<.028||t>.972;
+        zBuffer[idx]=Math.min(zBuffer[idx],depth);
+        shades[idx]=Math.max(shades[idx],corner?9:8);
+        glyphs[idx]=Math.max(glyphs[idx],corner?9:6);
+      }
+    }
+
+    // RLE по цвету: один span на серию подряд идущих символов.
+    // Строки, которые не изменились, вообще не трогаем в DOM.
+    for(let y=0;y<rows;y++) {
+      const offset=y*columns;
+      let first=0,last=columns-1;
+      while(first<columns&&shades[offset+first]<0) first++;
+      while(last>=first&&shades[offset+last]<0) last--;
+      let html="";
+      if(first<=last) {
+        html=" ".repeat(first);
+        let x=first;
+        while(x<=last) {
+          const shade=shades[offset+x];
+          let run=x+1;
+          while(run<=last&&shades[offset+run]===shade) run++;
+          if(shade<0) html+=" ".repeat(run-x);
+          else {
+            let text="";
+            for(let i=x;i<run;i++) text+=GLYPHS[glyphs[offset+i]];
+            html+='<span class="s'+shade+'">'+text+'</span>';
+          }
+          x=run;
+        }
+      }
+      if(html!==rowCache[y]) {
+        rowNodes[y].innerHTML=html;
+        rowCache[y]=html;
+      }
+    }
+  }
+
+  const get=id=>document.getElementById(id);
+  const reduceMotion=matchMedia("(prefers-reduced-motion: reduce)");
+  const auto=[.17,-.28,.035];
+  let playing=true, velocity=[0,0,0], dirty=true;
+  const defaultRate=()=>reduceMotion.matches?.4:1;
+  const initial=orientation.slice(), rate=get('rate'), toggle=get('toggle'), expand=get('expand');
+  const colors=Array.from(document.querySelectorAll('.color'));
+  const root=document.documentElement;
+  let seed=127;
+  const random=()=> (seed=seed*16807%2147483647)/2147483647;
+  for(let i=0;i<145;i++){
+    const star=document.createElement('i');
+    star.style.cssText='left:'+random()*100+'%;top:'+random()*100+'%;opacity:'+(.18+random()*.64)+';transform:scale('+(.4+random()*.8)+')';
+    get('sky').append(star);
+  }
+  function speed(){
+    rate.style.setProperty('--fill',100*(rate.value-.2)/1.8+'%');
+    get('speed').value=Number(rate.value).toFixed(1)+'×';
+    rate.setAttribute('aria-valuetext',get('speed').value);
+  }
+  rate.oninput=speed;
+  function paint(button){
+    document.body.classList.toggle('green',button.hasAttribute('data-green'));
+    for(const c of colors)c.setAttribute('aria-pressed',String(c===button));
+    root.style.setProperty('--accent',button.style.getPropertyValue('--swatch'));
+    root.style.setProperty('--hue',button.dataset.hue+'deg');
+  }
+  for(const c of colors)c.onclick=()=>paint(c);
+  function setPlay(state){
+    playing=state;
+    // Из состояния покоя куб плавно набирает выбранную скорость в tick().
+    velocity=[0,0,0];
+    toggle.querySelector('path').setAttribute('d',playing?'M6 5h4v14H6zM14 5h4v14h-4z':'M7 4L20 12 7 20Z');
+    toggle.setAttribute('aria-label',playing?'Пауза':'Продолжить');
+    toggle.title=toggle.getAttribute('aria-label')+' (пробел)';
+  }
+  toggle.onclick=()=>setPlay(!playing);
+  reduceMotion.addEventListener('change',()=>{rate.value=defaultRate();speed()});
+  rate.value=defaultRate();
+  setPlay(playing);speed();
+  get('reset').onclick=()=>{
+    orientation=initial.slice();targetZoom=zoom=1;rate.value=defaultRate();speed();
+    paint(colors[0]);setPlay(true);dirty=true;
+  };
+  function syncScreen(){
+    const active=!!document.fullscreenElement||document.body.classList.contains('focus');
+    expand.querySelector('path').setAttribute('d',active?'M9 4v5H4m11-5v5h5m-5 11v-5h5M9 20v-5H4':'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5');
+    expand.title=active?'Выйти из полноэкранного режима (F)':'На весь экран (F)';
+    expand.setAttribute('aria-label',expand.title);
+    layoutDirty=true;
+  }
+  expand.onclick=async()=>{
+    if(document.fullscreenElement)await document.exitFullscreen();
+    else if(document.body.classList.contains('focus'))document.body.classList.remove('focus');
+    else try{await root.requestFullscreen()}catch{document.body.classList.add('focus')}
+    syncScreen();
+  };
+  document.addEventListener('fullscreenchange',syncScreen);
+  document.addEventListener('keydown',e=>{
+    if(e.ctrlKey||e.altKey||e.metaKey)return;
+    if(e.code==='Escape'){document.body.classList.remove('focus');syncScreen()}
+    if(e.code==='KeyR')get('reset').click();
+    if(e.code==='KeyF'&&!e.repeat)expand.click();
+    if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();if(!e.repeat)toggle.click()}
+    if(e.target===rate)return;
+    if(e.key==='+'||e.key==='=')targetZoom=Math.min(1.26,targetZoom+.1);
+    if(e.key==='-')targetZoom=Math.max(.57,targetZoom-.1);
+    if(e.key.startsWith('Arrow')){
+      e.preventDefault();
+      rotate(e.key==='ArrowDown'?-.1:e.key==='ArrowUp'?.1:0,e.key==='ArrowLeft'?.1:e.key==='ArrowRight'?-.1:0,0);
+      dirty=true;
+    }
+  });
+  const pointers=new Map();
+  let pointer=null;
+  function distance(){
+    const [a,b]=pointers.values();
+    return Math.max(1,Math.hypot(a.x-b.x,a.y-b.y));
+  }
+  function sensitivity() { return .0065*clamp(800/Math.min(innerWidth,innerHeight),.75,1.65); }
+  document.addEventListener("pointerdown",e=>{
+    if(e.target.closest('header,footer')||pointers.size>=2||e.button!==0)return;
+    pointer={id:e.pointerId,x:e.clientX,y:e.clientY,time:performance.now()};
+    pointers.set(pointer.id,pointer);
+    velocity=[0,0,0];
+    document.body.setPointerCapture(e.pointerId);
+    document.body.classList.add("grabbing");
+  });
+  document.addEventListener("pointermove",e=>{
+    if(!pointers.has(e.pointerId))return;
+    if(pointers.size===2){
+      const prev=distance();
+      Object.assign(pointers.get(e.pointerId),{x:e.clientX,y:e.clientY,time:performance.now()});
+      targetZoom=clamp(targetZoom*distance()/prev,.57,1.26);
+      return;
+    }
+    dirty=true;
+    const now=performance.now();
+    const dt=clamp((now-pointer.time)/1000,.008,.075);
+    const dx=e.clientX-pointer.x, dy=e.clientY-pointer.y;
+    const s=sensitivity();
+    const rx=-dy*s, ry=-dx*s;
+    rotate(rx,ry,0);
+    const vx=rx/dt, vy=ry/dt;
+    const mag=Math.hypot(vx,vy), limit=Math.min(1,8/Math.max(.001,mag));
+    // Сглаживание скорости устраняет резкие скачки при отпускании.
+    const blend=1-Math.exp(-dt*27);
+    velocity[0]+=(vx*limit-velocity[0])*blend;
+    velocity[1]+=(vy*limit-velocity[1])*blend;
+    velocity[2]=0;
+    pointer.x=e.clientX; pointer.y=e.clientY; pointer.time=now;
+  });
+  function release(e) {
+    if(!pointers.delete(e.pointerId))return;
+    if(pointers.size){pointer=pointers.values().next().value;pointer.time=performance.now();return}
+    const pause=performance.now()-pointer.time;
+    const retained=Math.exp(-Math.max(0,pause-32)/85);
+    velocity=velocity.map(v=>v*retained);
+    if(e.type==="pointercancel") velocity=[0,0,0];
+    pointer=null;
+    document.body.classList.remove("grabbing");
+  }
+  document.addEventListener("pointerup",release);
+  document.addEventListener("pointercancel",release);
+  document.addEventListener("lostpointercapture",release);
+  window.addEventListener("blur",()=>{
+    if(pointer!==null) {
+      pointers.clear();pointer=null; velocity=[0,0,0];
+      document.body.classList.remove("grabbing");
+    }
+  });
+  document.addEventListener("wheel",e=>{
+    e.preventDefault();
+    const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1);
+    targetZoom=clamp(targetZoom*Math.exp(-delta*.0015),.57,1.26);
+  },{passive:false});
+
+  // Сначала показываем исходный ракурс. Ввод сразу включает управление.
+  let intro=true;
+  function startAnimation(){
+    if(!intro)return;
+    intro=false;
+    document.body.classList.remove('intro');
+    previous=performance.now();
+    dirty=true;
+  }
+  for(const name of ['pointerdown','wheel','keydown','focusin'])
+    document.addEventListener(name,startAnimation,{capture:true,once:true});
+  let previous=performance.now();
+  let firstFrame;
+  function tick(now) {
+    const dt=clamp((now-previous)/1000,0,.05);
+    previous=now;
+    requestAnimationFrame(tick);
+    if(layoutDirty){if(!resize())return;dirty=true}
+    if(intro){
+      firstFrame ??= now;
+      if(now-firstFrame>=2800)startAnimation();
+    } else if(pointer===null && playing) {
+      const blend=1-Math.exp(-dt*1.65);
+      for(let i=0;i<3;i++) velocity[i]+=(auto[i]*rate.value-velocity[i])*blend;
+      rotate(velocity[0]*dt,velocity[1]*dt,velocity[2]*dt);
+      dirty=true;
+    }
+    if(zoom!==targetZoom){
+      zoom+= (targetZoom-zoom)*(1-Math.exp(-dt*11));
+      if(Math.abs(targetZoom-zoom)<.0001)zoom=targetZoom;
+      dirty=true;
+    }
+    if(dirty){render();dirty=false}
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
