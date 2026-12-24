@@ -1,29 +1,29 @@
 # CubeFlux
 
-[Открыть CubeFlux](https://cubeflux-ascii.osx10-10.chatgpt.site/)
+[Open CubeFlux](https://cubeflux-ascii.osx10-10.chatgpt.site/)
 
-Интерактивный трёхмерный куб из ASCII-символов. При открытии куб сохраняет цвет и ракурс превью, затем плавно набирает скорость. Его можно вращать вручную, менять цвет, скорость и масштаб.
+CubeFlux is an interactive 3D cube made of ASCII characters. It opens in the green pose shown below, then slowly starts to spin. Drag to turn it yourself, or zoom in to see how individual characters form the faces and edges.
 
-![Зелёный ASCII-куб](cube-green.png)
+![Glowing green ASCII cube against a dark background](cube-green.png)
 
-## Запуск
+## Run locally
 
-Откройте `index.html` в браузере. Для работы не нужны сервер, сборка или внешние библиотеки.
+Open `index.html` in a browser. The animation works offline without a server, build step, or external libraries.
 
-## Управление
+## Controls
 
-| Действие | Мышь, сенсорный экран или клавиатура |
+| Action | How to use it |
 | --- | --- |
-| Повернуть куб | Перетащите его мышью или пальцем либо используйте стрелки |
-| Изменить масштаб | Колесо мыши, жест двумя пальцами или клавиши `+` и `−` |
-| Остановить или продолжить вращение | Кнопка воспроизведения или пробел |
-| Изменить скорость | Ползунок от 0,2× до 2× |
-| Выбрать цвет | Один из пяти цветов на панели |
-| Переключить полноэкранный режим | Клавиша `F` |
-| Восстановить начальный ракурс, цвет и скорость | Клавиша `R` |
+| Rotate | Drag with a mouse or finger, or use the arrow keys. |
+| Zoom | Scroll, pinch with two fingers, or press `+` or `-`. |
+| Pause or resume | Click the playback button or press `Space`. |
+| Adjust rotation speed | Move the slider from 0.2× to 2×. |
+| Change color | Select green, turquoise, lilac, pink, or amber. |
+| Toggle fullscreen | Press `F` or click the fullscreen button. |
+| Reset the cube | Press `R` to restore the initial angle, zoom, speed, and green color. |
 
-## Как устроен проект
+## How it works
 
-В `index.html` находятся разметка, стили и JavaScript. Для каждой позиции символа скрипт вычисляет пересечение луча с гранями куба. Яркость и символ зависят от освещения, глубины и расстояния до ребра. За повороты отвечают кватернионы.
+The HTML, CSS, and JavaScript live in `index.html`. The renderer casts a ray through each character cell and finds the nearest visible face. Lighting, depth, and distance from the edges determine each character and its brightness. Quaternions let the cube rotate smoothly in any direction.
 
-Файл `cube-green.png` используется для превью. При переносе сайта на другой домен обновите абсолютные URL в метатегах и в ссылке `image_src`.
+The link preview uses `cube-green.png`. If you host CubeFlux on another domain, update the absolute URLs in the Open Graph and Twitter metadata and the `image_src` link in `index.html`.

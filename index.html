@@ -1,24 +1,24 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#05060a">
-<title>CubeFlux — вращающийся ASCII-куб</title>
+<title>CubeFlux — Rotating ASCII Cube</title>
 <meta property="og:type" content="website">
-<meta property="og:title" content="CubeFlux — вращающийся ASCII-куб">
-<meta property="og:description" content="Вращайте светящийся куб из символов, меняйте цвет и скорость.">
+<meta property="og:title" content="CubeFlux — Rotating ASCII Cube">
+<meta property="og:description" content="Spin a glowing ASCII cube, zoom in on its characters, and choose a color and rotation speed.">
 <meta property="og:url" content="https://cubeflux-ascii.osx10-10.chatgpt.site/">
 <meta property="og:image" content="https://cubeflux-ascii.osx10-10.chatgpt.site/cube-green.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Зелёный ASCII-куб в начальном положении на тёмном фоне">
+<meta property="og:image:alt" content="A glowing green ASCII cube against a dark background">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="CubeFlux — вращающийся ASCII-куб">
+<meta name="twitter:title" content="CubeFlux — Rotating ASCII Cube">
 <meta name="twitter:image" content="https://cubeflux-ascii.osx10-10.chatgpt.site/cube-green.png">
 <link rel="image_src" href="https://cubeflux-ascii.osx10-10.chatgpt.site/cube-green.png">
-<meta name="description" content="Вращайте светящийся куб из символов, меняйте цвет и скорость.">
+<meta name="description" content="Spin a glowing ASCII cube, zoom in on its characters, and choose a color and rotation speed.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2036%2040%22%20fill%3D%22none%22%20stroke%3D%22%2350fa89%22%20stroke-width%3D%221.8%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M18%202%2034%2011v18l-16%209-16-9V11Z%20M2%2011l16%209%2016-9%20M18%2020v18%22%2F%3E%3Cpath%20d%3D%22m10%2015.5%2016-9M26%2015.5l-16-9M10%2015.5v9l8%204.5M26%2015.5v9l-8%204.5%22%20opacity%3D%22.8%22%2F%3E%3C%2Fsvg%3E">
 <style>
   :root {
@@ -172,37 +172,37 @@
 <header>
   <h1><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 40" fill="none" aria-hidden="true" stroke-width="1.8" stroke-linejoin="round"><path d="M18 2 34 11v18l-16 9-16-9V11Z M2 11l16 9 16-9 M18 20v18"/><path d="m10 15.5 16-9M26 15.5l-16-9M10 15.5v9l8 4.5M26 15.5v9l-8 4.5" opacity=".8"/></svg>CubeFlux</h1>
   <div class="actions">
-    <button id="reset" title="Сбросить настройки (R)" aria-label="Сбросить настройки"><svg viewBox="0 0 24 24"><path d="M3.5 10a8.6 8.6 0 1 1 1.4 7M3.5 4v6h6"/></svg></button>
-    <button id="expand" title="На весь экран (F)" aria-label="На весь экран"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+    <button id="reset" title="Reset cube (R)" aria-label="Reset cube"><svg viewBox="0 0 24 24"><path d="M3.5 10a8.6 8.6 0 1 1 1.4 7M3.5 4v6h6"/></svg></button>
+    <button id="expand" title="Enter fullscreen (F)" aria-label="Enter fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
   </div>
 </header>
 <footer>
-  <div class="bar" role="group" aria-label="Управление кубом">
-    <button id="toggle" title="Пауза (пробел)" aria-label="Пауза"><svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+  <div class="bar" role="group" aria-label="Cube controls">
+    <button id="toggle" title="Pause (Space)" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
     <div class="speed">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 18a9.5 9.5 0 1 1 14.8 0H4.6ZM12 14l4.7-5.7"/><circle cx="12" cy="14" r="1" fill="currentColor"/></svg>
-      <input id="rate" type="range" min="0.2" max="2" step="0.1" value="1" aria-label="Скорость вращения">
+      <input id="rate" type="range" min="0.2" max="2" step="0.1" value="1" aria-label="Rotation speed">
       <output for="rate" id="speed">1.0×</output>
     </div>
-    <div class="colors" role="group" aria-label="Цвет куба">
-    <button class="color" style="--swatch:#50fa89" data-hue="0" data-green title="Зелёный" aria-label="Зелёный" aria-pressed="true"></button>
-    <button class="color" style="--swatch:#64f1fa" data-hue="0" title="Бирюзовый" aria-label="Бирюзовый" aria-pressed="false"></button>
-    <button class="color" style="--swatch:#b494ff" data-hue="92" title="Сиреневый" aria-label="Сиреневый" aria-pressed="false"></button>
-    <button class="color" style="--swatch:#ff83b7" data-hue="158" title="Розовый" aria-label="Розовый" aria-pressed="false"></button>
-    <button class="color" style="--swatch:#ffb768" data-hue="211" title="Янтарный" aria-label="Янтарный" aria-pressed="false"></button>
+    <div class="colors" role="group" aria-label="Cube color">
+    <button class="color" style="--swatch:#50fa89" data-hue="0" data-green title="Green" aria-label="Green" aria-pressed="true"></button>
+    <button class="color" style="--swatch:#64f1fa" data-hue="0" title="Turquoise" aria-label="Turquoise" aria-pressed="false"></button>
+    <button class="color" style="--swatch:#b494ff" data-hue="92" title="Lilac" aria-label="Lilac" aria-pressed="false"></button>
+    <button class="color" style="--swatch:#ff83b7" data-hue="158" title="Pink" aria-label="Pink" aria-pressed="false"></button>
+    <button class="color" style="--swatch:#ffb768" data-hue="211" title="Amber" aria-label="Amber" aria-pressed="false"></button>
     </div>
   </div>
-  <p id="mouseHint"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></svg>Тяните для вращения<b></b>Колесо для масштаба</p>
-  <p id="touchHint">Вращайте пальцем<b></b>Масштаб двумя пальцами</p>
+  <p id="mouseHint"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></svg>Drag to rotate<b></b>Scroll to zoom</p>
+  <p id="touchHint">Drag to rotate<b></b>Pinch to zoom</p>
 </footer>
-<pre id="cube" class="mono" role="img" aria-label="Вращающийся трёхмерный ASCII-куб"></pre>
+<pre id="cube" class="mono" role="img" aria-label="Rotating 3D ASCII cube"></pre>
 <pre id="meter" class="mono" aria-hidden="true"></pre>
 <script>
 (() => {
   "use strict";
 
-  // Камера смотрит вдоль +Z; X направлена вправо, Y — вверх.
-  // Все вычисления идут в экранных осях, без углов Эйлера.
+  // The camera looks along +Z. X points right and Y points up.
+  // All rotations use screen axes and avoid Euler angles.
   const frame = document.getElementById("cube");
   const meter = document.getElementById("meter");
   const GLYPHS = ["·", ":", ";", "+", "*", "o", "#", "%", "@", "@"];
@@ -220,7 +220,7 @@
   };
   const LIGHT = unit([-0.56, 0.75, -0.75]);
 
-  // Кватернион [x, y, z, w]. Приращение слева — вращение в осях камеры.
+  // Quaternion [x, y, z, w]. Left multiplication applies a rotation in camera space.
   function multiply(a, b) {
     return [
       a[3]*b[0] + a[0]*b[3] + a[1]*b[2] - a[2]*b[1],
@@ -257,7 +257,7 @@
       DISTANCE+v[0]*axes[0][2]+v[1]*axes[1][2]+v[2]*axes[2][2]
     ];
   }
-  // Шесть плоскостей куба. n — ось нормали, u/v — локальные оси грани.
+  // For each of the six faces, n is the normal axis and u and v are local axes.
   const FACES = [];
   for (let n=0; n<3; n++) for (const sign of [-1,1]) {
     const other = [0,1,2].filter(i => i !== n);
@@ -278,8 +278,8 @@
   let zoom=1, targetZoom=1, safeRadius=1;
   let layoutDirty = true;
 
-  // Измеряем реальный шаг шрифта, а не предполагаемый aspect ratio.
-  // Повторение образца подавляет ошибку субпиксельного округления.
+  // Measure the actual character spacing and line height.
+  // Repeating the sample reduces subpixel rounding errors.
   meter.textContent = Array(8).fill("M".repeat(48)).join("\n");
   function resize() {
     const rect = meter.getBoundingClientRect();
@@ -292,8 +292,8 @@
     gridH = rows * cellH;
     centerX = gridW*.5;
     centerY = gridH*.5;
-    // Ограничиваем размер по проекции охватывающей сферы, чтобы
-    // при любом положении и максимальном зуме куб целиком помещался.
+    // Use the projected bounding sphere to keep the cube in view
+    // at every orientation, even at maximum zoom.
     const space = document.querySelector('footer').getBoundingClientRect();
     const available = space.height ? (space.top - innerHeight*.5-8)*2 : gridH;
     safeRadius=Math.min(gridW,Math.max(gridH*.4,available))*.495;
@@ -326,18 +326,18 @@
     return [centerX + f*p[0]/p[2], centerY - f*p[1]/p[2], p[2]];
   }
 
-  // Плотное обратное семплирование: каждую ячейку внутри проекции грани
-  // пересекаем точным лучом с её плоскостью. Это адаптивная сетка точек
-  // на поверхности всех 6 граней, без дыр и муара от прямого scatter.
-  // Глубина отсекается Float32 Z-буфером до расчёта освещения.
+  // Cast a ray through each character cell in the projected face
+  // and intersect it with the face plane. Sampling the screen grid
+  // prevents gaps and moiré patterns on the cube surface.
+  // The Float32 depth buffer rejects hidden samples before shading.
   function render() {
     let f=focal*zoom;
     zBuffer.fill(Infinity);
     shades.fill(-1);
     glyphs.fill(0);
     const axes=basis(orientation);
-    // Центрируем именно видимый силуэт, а не только центр модели:
-    // перспектива иначе слегка смещает куб при наклоне.
+    // Center the visible silhouette to compensate for the shift
+    // that perspective introduces when the cube tilts.
     centerX=gridW*.5; centerY=gridH*.5;
     const projected=VERTICES.map(v => project(transform(v,axes),f));
     const span=Math.max(...projected.map(p=>p[1]))-Math.min(...projected.map(p=>p[1]));
@@ -396,7 +396,7 @@
           const u=depth*(ux*rx+uyZ)-uc, v=depth*(vx*rx+vyZ)-vc;
           if (Math.abs(u)>1.00001 || Math.abs(v)>1.00001) continue;
 
-          // Blinn-Phong: подсветка граней, мягкий блик и глубина.
+          // Blinn–Phong shading adds diffuse light, highlights, and depth.
           const invView=1/Math.sqrt(1+rx*rx+ry*ry);
           const viewDot=Math.max(0,-denom*invView);
           const hx=LIGHT[0]-rx*invView, hy=LIGHT[1]-ry*invView;
@@ -420,8 +420,8 @@
       }
     }
 
-    // Досэмплируем видимые рёбра с субсимвольным шагом.
-    // Перспективно-корректная глубина не даёт задним рёбрам проступать.
+    // Sample visible edges at subcharacter intervals.
+    // Perspective-correct depth keeps hidden edges out of view.
     for (const [ia,ib,axis] of EDGES) {
       const a=projected[ia], b=projected[ib], local=VERTICES[ia];
       let front=false;
@@ -446,8 +446,8 @@
       }
     }
 
-    // RLE по цвету: один span на серию подряд идущих символов.
-    // Строки, которые не изменились, вообще не трогаем в DOM.
+    // Group adjacent characters of the same color in a single span.
+    // Only update DOM rows that changed.
     for(let y=0;y<rows;y++) {
       const offset=y*columns;
       let first=0,last=columns-1;
@@ -507,11 +507,11 @@
   for(const c of colors)c.onclick=()=>paint(c);
   function setPlay(state){
     playing=state;
-    // Из состояния покоя куб плавно набирает выбранную скорость в tick().
+    // The animation loop gradually accelerates the cube from rest.
     velocity=[0,0,0];
     toggle.querySelector('path').setAttribute('d',playing?'M6 5h4v14H6zM14 5h4v14h-4z':'M7 4L20 12 7 20Z');
-    toggle.setAttribute('aria-label',playing?'Пауза':'Продолжить');
-    toggle.title=toggle.getAttribute('aria-label')+' (пробел)';
+    toggle.setAttribute('aria-label',playing?'Pause':'Resume');
+    toggle.title=toggle.getAttribute('aria-label')+' (Space)';
   }
   toggle.onclick=()=>setPlay(!playing);
   reduceMotion.addEventListener('change',()=>{rate.value=defaultRate();speed()});
@@ -524,7 +524,7 @@
   function syncScreen(){
     const active=!!document.fullscreenElement||document.body.classList.contains('focus');
     expand.querySelector('path').setAttribute('d',active?'M9 4v5H4m11-5v5h5m-5 11v-5h5M9 20v-5H4':'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5');
-    expand.title=active?'Выйти из полноэкранного режима (F)':'На весь экран (F)';
+    expand.title=active?'Exit fullscreen (F)':'Enter fullscreen (F)';
     expand.setAttribute('aria-label',expand.title);
     layoutDirty=true;
   }
@@ -582,7 +582,7 @@
     rotate(rx,ry,0);
     const vx=rx/dt, vy=ry/dt;
     const mag=Math.hypot(vx,vy), limit=Math.min(1,8/Math.max(.001,mag));
-    // Сглаживание скорости устраняет резкие скачки при отпускании.
+    // Smooth the velocity to prevent jumps when the pointer is released.
     const blend=1-Math.exp(-dt*27);
     velocity[0]+=(vx*limit-velocity[0])*blend;
     velocity[1]+=(vy*limit-velocity[1])*blend;
@@ -614,7 +614,7 @@
     targetZoom=clamp(targetZoom*Math.exp(-delta*.0015),.57,1.26);
   },{passive:false});
 
-  // Сначала показываем исходный ракурс. Ввод сразу включает управление.
+  // Hold the opening pose until the intro ends or the user interacts.
   let intro=true;
   function startAnimation(){
     if(!intro)return;
