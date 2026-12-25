@@ -1,7 +1,5 @@
 # CubeFlux
 
-[Open CubeFlux](https://cubeflux-ascii.osx10-10.chatgpt.site/)
-
 CubeFlux is an interactive 3D cube made of ASCII characters. It opens in the green pose shown below, then slowly starts to spin. Drag to turn it yourself, or zoom in to see how individual characters form the faces and edges.
 
 ![Glowing green ASCII cube against a dark background](cube-green.png)
